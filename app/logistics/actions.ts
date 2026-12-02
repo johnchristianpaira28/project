@@ -28,3 +28,15 @@ export async function updateDeliveryStatus(formData:FormData){
  const event=await supabase.from("delivery_events").insert({delivery_id:id,status,message:"Status updated to "+status.replaceAll("_"," "),recorded_by:user.id});
  if(event.error)throw new Error(event.error.message); revalidatePath("/logistics"); revalidatePath("/erp");
 }
+
+export async function assignDeliveryResources(formData:FormData){
+ const id=String(formData.get("delivery_id")||""),driver_id=String(formData.get("driver_id")||""),vehicle_id=String(formData.get("vehicle_id")||"");
+ if(!id)return;
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return;
+ const {error}=await supabase.from("deliveries").update({driver_id:driver_id||null,vehicle_id:vehicle_id||null,status:"scheduled"}).eq("id",id);
+ if(error)throw new Error(error.message);
+ if(driver_id){const d=await supabase.from("drivers").update({status:"assigned"}).eq("id",driver_id);if(d.error)throw new Error(d.error.message);}
+ if(vehicle_id){const v=await supabase.from("vehicles").update({status:"assigned"}).eq("id",vehicle_id);if(v.error)throw new Error(v.error.message);}
+ const event=await supabase.from("delivery_events").insert({delivery_id:id,status:"scheduled",message:"Driver and vehicle assignment saved",recorded_by:user.id});
+ if(event.error)throw new Error(event.error.message); revalidatePath("/logistics"); revalidatePath("/erp");
+}
