@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Storefront } from "@/components/retail-storefront";
-export const instant = false;
 export default async function RetailHome() {
  const supabase=await createClient();
  const {data:products,error}=await supabase.from("products").select("id,name,slug,description,price,stock_quantity,image_url,categories(name)").eq("is_active",true).order("created_at");
