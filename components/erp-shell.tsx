@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-export function ErpShell({title,description,children}:{title:string;description:string;children:React.ReactNode}) {
+export function ErpShell({title,description,children}:{title:string;description:string;children:ReactNode}) {
  return <main className="min-h-screen bg-slate-50 text-slate-900">
   <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
    <Link href="/erp" className="text-lg font-black tracking-tight text-indigo-700">P Retail Co. <span className="font-medium text-slate-500">ERP</span></Link>
