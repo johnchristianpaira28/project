@@ -26,3 +26,21 @@ export async function createProductionOrder(formData:FormData){
  const {error}=await supabase.from("production_orders").insert({production_number,product_name,quantity_planned,priority:String(formData.get("priority")||"normal"),due_date:String(formData.get("due_date")||"")||null,created_by:user.id});
  if(error)throw new Error(error.message); revalidatePath("/manufacturing"); revalidatePath("/erp");
 }
+
+export async function createPurchaseOrder(formData:FormData){
+ const supplier_id=String(formData.get("supplier_id")||""),material_id=String(formData.get("material_id")||""),quantity=Number(formData.get("quantity")||0),unit_cost=Number(formData.get("unit_cost")||0);
+ if(!supplier_id||!material_id||quantity<=0||unit_cost<0)return;
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return;
+ const po_number="PO-"+Date.now().toString().slice(-8);
+ const {data,error}=await supabase.from("purchase_orders").insert({po_number,supplier_id,status:"ordered",ordered_at:new Date().toISOString(),expected_at:String(formData.get("expected_at")||"")||null,created_by:user.id}).select("id").single();
+ if(error)throw new Error(error.message);
+ const item=await supabase.from("purchase_order_items").insert({purchase_order_id:data.id,material_id,quantity,unit_cost});
+ if(item.error)throw new Error(item.error.message); revalidatePath("/manufacturing");
+}
+export async function recordQualityCheck(formData:FormData){
+ const production_order_id=String(formData.get("production_order_id")||""),result=String(formData.get("result")||"");
+ if(!production_order_id||!["pass","fail","rework"].includes(result))return;
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return;
+ const {error}=await supabase.from("quality_checks").insert({production_order_id,result,notes:String(formData.get("notes")||"").trim()||null,inspector_id:user.id});
+ if(error)throw new Error(error.message); revalidatePath("/manufacturing"); revalidatePath("/erp");
+}
