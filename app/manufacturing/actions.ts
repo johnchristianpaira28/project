@@ -44,3 +44,13 @@ export async function recordQualityCheck(formData:FormData){
  const {error}=await supabase.from("quality_checks").insert({production_order_id,result,notes:String(formData.get("notes")||"").trim()||null,inspector_id:user.id});
  if(error)throw new Error(error.message); revalidatePath("/manufacturing"); revalidatePath("/erp");
 }
+
+export async function updateProductionStatus(formData:FormData){
+ const id=String(formData.get("production_order_id")||""),status=String(formData.get("status")||"");
+ if(!id||!["planned","materials_ready","in_progress","quality_check","completed","cancelled"].includes(status))return;
+ const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return;
+ const {data:current,error:readError}=await supabase.from("production_orders").select("quantity_planned").eq("id",id).single();
+ if(readError)throw new Error(readError.message);
+ const {error}=await supabase.from("production_orders").update({status,quantity_completed:status==="completed"?current.quantity_planned:undefined}).eq("id",id);
+ if(error)throw new Error(error.message); revalidatePath("/manufacturing"); revalidatePath("/erp");
+}
