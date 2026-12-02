@@ -1,0 +1,2 @@
+drop policy if exists deliveries_staff_update on public.deliveries;
+create policy deliveries_staff_update on public.deliveries for update to authenticated using (public.is_company_owner() or public.has_org_slug_role('logistics',array['owner','super_admin','manager','staff'])) with check (public.is_company_owner() or public.has_org_slug_role('logistics',array['owner','super_admin','manager','staff']));
