@@ -17,7 +17,7 @@ export async function createVehicle(formData:FormData){
 export async function createDelivery(formData:FormData){
  const customer_name=String(formData.get("customer_name")||"").trim(),address=String(formData.get("address")||"").trim(); if(!customer_name||!address)return;
  const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user)return;
- const {error}=await supabase.from("deliveries").insert({delivery_number:"DL-"+Date.now().toString().slice(-8),customer_name,address,contact_phone:String(formData.get("contact_phone")||"").trim()||null,scheduled_at:String(formData.get("scheduled_at")||"")||null,status:String(formData.get("scheduled_at")||"")?"scheduled":"pending",created_by:user.id});
+ const {error}=await supabase.from("deliveries").insert({delivery_number:"DL-"+Date.now().toString().slice(-8),customer_name,address,contact_phone:String(formData.get("contact_phone")||"").trim()||null,scheduled_at:String(formData.get("scheduled_at")||"")?new Date(String(formData.get("scheduled_at"))).toISOString():null,status:String(formData.get("scheduled_at")||"")?"scheduled":"pending",created_by:user.id});
  if(error)throw new Error(error.message); revalidatePath("/logistics"); revalidatePath("/erp");
 }
 export async function updateDeliveryStatus(formData:FormData){
