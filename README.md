@@ -34,8 +34,8 @@ Built with **React + Next.js App Router**, **Supabase PostgreSQL/Auth/RLS**, and
 - `/erp`, `/manufacturing`, `/logistics` — ERP modules
 
 ## Setup and access
-1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key) in Vercel.
-2. Customers register through `/auth/sign-up`.
+1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key) in Vercel. For authorized admin registration, also set the server-only `SUPABASE_SERVICE_ROLE_KEY` and a strong private `ADMIN_REGISTRATION_CODE` in Vercel Environment Variables. Never prefix either secret with `NEXT_PUBLIC_`.
+2. Customers register through `/auth/sign-up`. The same page offers an Admin option that requires the private `ADMIN_REGISTRATION_CODE`.
 3. Register the trusted administrator account as a customer, then follow [ERP_SETUP.md](./ERP_SETUP.md) to promote that chosen account.
 4. Run locally with `npm install` and `npm run dev`.
 
