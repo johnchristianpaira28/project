@@ -1,6 +1,6 @@
 import {createClient} from "@/lib/supabase/server";
 import {changeUserRole,changeUserStatus} from "@/app/admin/actions";
-export const instant=false;
+export const dynamic='force-dynamic';
 export default async function UsersPage(){
  const supabase=await createClient();const {data,error}=await supabase.rpc("admin_user_directory");
  return <div><div className="mb-7"><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-700">Access control</p><h1 className="mt-1 text-3xl font-extrabold">User Management</h1><p className="mt-1 text-sm text-slate-500">Control administrator access and customer accounts. New sign-ups are always customers.</p></div>
