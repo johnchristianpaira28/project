@@ -1,5 +1,5 @@
 import {createClient} from "@/lib/supabase/server";
-export const instant=false;
+export const dynamic='force-dynamic';
 const php=(n:number)=>"₱"+Number(n).toLocaleString("en-PH",{maximumFractionDigits:0});
 export default async function ReportsPage(){
  const supabase=await createClient();const now=new Date();const sixMonths=new Date(now.getFullYear(),now.getMonth()-5,1);
