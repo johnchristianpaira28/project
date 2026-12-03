@@ -1,107 +1,40 @@
 "use client";
-
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {useState} from "react";
 import Link from "next/link";
-import { useState } from "react";
+import {createClient} from "@/lib/supabase/client";
 
-export function ForgotPasswordForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+export function ForgotPasswordForm(){
+ const [email,setEmail]=useState("");
+ const [error,setError]=useState<string|null>(null);
+ const [sent,setSent]=useState(false);
+ const [loading,setLoading]=useState(false);
 
-  const handleForgotPassword = async (
-    e: React.SubmitEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
+ async function submit(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();
+  setLoading(true);
+  setError(null);
+  const supabase=createClient();
+  const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/auth/update-password`});
+  setLoading(false);
+  if(error){setError(error.message);return;}
+  setSent(true);
+ }
 
-    try {
-      // The url which will be included in the email. This URL needs to be configured in your redirect URLs in the Supabase dashboard at https://supabase.com/dashboard/project/_/auth/url-configuration
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/update-password`,
-      });
-      if (error) throw error;
-      setSuccess(true);
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {success ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Check Your Email</CardTitle>
-            <CardDescription>Password reset instructions sent</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              If you registered using your email and password, you will receive
-              a password reset email.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Reset Your Password</CardTitle>
-            <CardDescription>
-              Type in your email and we&apos;ll send you a link to reset your
-              password
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleForgotPassword}>
-              <div className="flex flex-col gap-6">
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="m@example.com"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                {error && <p className="text-sm text-red-500">{error}</p>}
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Sending..." : "Send reset email"}
-                </Button>
-              </div>
-              <div className="mt-4 text-center text-sm">
-                Already have an account?{" "}
-                <Link
-                  href="/auth/login"
-                  className="underline underline-offset-4"
-                >
-                  Login
-                </Link>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      )}
-    </div>
-  );
+ return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10"><div className="w-full max-w-[468px] rounded-[13px] border border-[#d9e0e9] bg-white px-[46px] py-[44px] shadow-[0_2px_6px_rgba(15,23,42,.06)]">
+  <div className="mx-auto flex h-[47px] w-[47px] items-center justify-center rounded-[10px] bg-[#2f66e9] text-[22px] font-extrabold text-white">P</div>
+  {sent?<>
+   <h1 className="mt-[18px] text-center text-[28px] font-extrabold tracking-tight text-[#182338]">Check your email</h1>
+   <p className="mt-3 text-center text-[15px] leading-6 text-[#8a96a8]">If an account exists for <span className="font-semibold text-[#172033]">{email.trim()}</span>, we've sent a link to reset your password. The link expires after a while, so use it soon. Check your spam folder if you don't see it.</p>
+   <Link href="/auth/login" className="mt-8 flex h-[53px] w-full items-center justify-center rounded-[9px] bg-[#2f66e9] text-[16px] font-bold text-white transition hover:bg-[#2459d7]">Back to sign in</Link>
+  </>:<>
+   <h1 className="mt-[18px] text-center text-[28px] font-extrabold tracking-tight text-[#182338]">Forgot your password?</h1>
+   <p className="mt-2 text-center text-[15px] text-[#8a96a8]">Enter your email and we'll send you a reset link.</p>
+   <form onSubmit={submit} className="mt-[34px] space-y-[20px]">
+    <label className="block"><span className="mb-[9px] block text-[14px] font-semibold text-[#172033]">Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="h-[50px] w-full rounded-[9px] border border-[#d6dce5] bg-white px-4 text-[14px] text-[#263248] outline-none focus:border-[#2f66e9] focus:ring-2 focus:ring-blue-100"/></label>
+    {error&&<p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+    <button disabled={loading} className="mt-[7px] h-[53px] w-full rounded-[9px] bg-[#2f66e9] text-[16px] font-bold text-white transition hover:bg-[#2459d7] disabled:opacity-60">{loading?"Sending…":"Send reset link"}</button>
+   </form>
+   <p className="mt-6 text-center text-sm text-[#8a96a8]">Remembered it? <Link href="/auth/login" className="font-semibold text-[#2f66e9] hover:underline">Sign in</Link></p>
+  </>}
+ </div></main>;
 }

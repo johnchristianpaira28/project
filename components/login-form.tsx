@@ -13,6 +13,7 @@ export function LoginForm(){
   <form onSubmit={submit} className="mt-[34px] space-y-[20px]">
    <label className="block"><span className="mb-[9px] block text-[14px] font-semibold text-[#172033]">Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="h-[50px] w-full rounded-[9px] border border-[#d6dce5] bg-white px-4 text-[14px] text-[#263248] outline-none focus:border-[#2f66e9] focus:ring-2 focus:ring-blue-100"/></label>
    <label className="block"><span className="mb-[9px] block text-[14px] font-semibold text-[#172033]">Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="h-[50px] w-full rounded-[9px] border border-[#d6dce5] bg-white px-4 text-[14px] outline-none focus:border-[#2f66e9] focus:ring-2 focus:ring-blue-100"/></label>
+   <div className="-mt-2 text-right"><Link href="/auth/forgot-password" className="text-sm font-semibold text-[#2f66e9] hover:underline">Forgot password?</Link></div>
    {error&&<p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
    <button disabled={loading} className="mt-[7px] h-[53px] w-full rounded-[9px] bg-[#2f66e9] text-[16px] font-bold text-white transition hover:bg-[#2459d7] disabled:opacity-60">{loading?"Signing in…":"Sign in"}</button>
   </form>
