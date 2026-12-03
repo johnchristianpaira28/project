@@ -1,5 +1,5 @@
 import {createClient} from "@/lib/supabase/server";
-export const instant=false;
+export const dynamic='force-dynamic';
 const php=(n:number)=>"₱"+Number(n).toLocaleString("en-PH",{maximumFractionDigits:2});
 export default async function CustomersPage(){
  const supabase=await createClient();const {data,error}=await supabase.rpc("admin_customer_directory");
