@@ -12,7 +12,7 @@ export default async function AdminDashboard(){
  ]);
  const week=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const total=(orders.data??[]).filter(o=>new Date(o.order_date).toDateString()===d.toDateString()).reduce((s,o)=>s+Number(o.total_amount),0);return {label:d.toLocaleDateString("en",{weekday:"short"}),total};});
  const max=Math.max(1,...week.map(x=>x.total));
- const low=(products.data??[]).filter(p=>p.stock_quantity>0&&p.stock_quantity<=p.reorder_level).length+(products.data??[]).filter(p=>p.stock_quantity===0).length;
+ const low=(products.data??[]).filter(p=>p.stock_quantity>0&&p.stock_quantity<=p.reorder_level).length;
  return <div className="space-y-[29px]">
   <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-4">
    <Metric label="Today's Sales" value={money(Number(summary.data?.today_sales||0))}/>
