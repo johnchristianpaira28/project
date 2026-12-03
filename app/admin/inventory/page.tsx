@@ -1,6 +1,6 @@
 import {createClient} from "@/lib/supabase/server";
 import {updateStock} from "@/app/admin/actions";
-export const instant=false;
+export const dynamic='force-dynamic';
 export default async function InventoryPage(){
  const supabase=await createClient();
  const [{data:products},{data:movements}]=await Promise.all([supabase.from("products").select("id,name,sku,stock_quantity,reorder_level,is_active").order("name"),supabase.from("inventory_movements").select("id,movement_type,quantity,previous_quantity,new_quantity,remarks,created_at,products(name)").order("created_at",{ascending:false}).limit(15)]);
