@@ -1,8 +1,114 @@
 "use server";
+
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
-async function requireAdmin(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return {supabase,user:null,ok:false};const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();return {supabase,user,ok:profile?.role==="admin"};}
-export async function updateStock(formData:FormData){const {supabase,user,ok}=await requireAdmin();if(!ok||!user)return;const id=String(formData.get("product_id")),qty=Number(formData.get("stock_quantity"));if(!Number.isInteger(qty)||qty<0)return;const {data:current}=await supabase.from("products").select("stock_quantity").eq("id",id).single();const prev=current?.stock_quantity??0;const {error}=await supabase.from("products").update({stock_quantity:qty,updated_at:new Date().toISOString()}).eq("id",id);if(error)return;const {error:logError}=await supabase.from("inventory_movements").insert({product_id:id,movement_type:"adjustment",quantity:qty-prev,previous_quantity:prev,new_quantity:qty,remarks:"Stock adjustment from admin dashboard",created_by:user.id});if(logError)return;revalidatePath("/admin");revalidatePath("/retail");return;}
-export async function createProduct(formData:FormData){const {supabase,user,ok}=await requireAdmin();if(!ok||!user)return;const name=String(formData.get("name")||"").trim(),price=Number(formData.get("price")),stock=Number(formData.get("stock_quantity")),category=String(formData.get("category_id")||"");if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)return;const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")+"-"+crypto.randomUUID().slice(0,5);const {error}=await supabase.from("products").insert({name,slug,price,stock_quantity:stock,category_id:category||null,description:String(formData.get("description")||""),image_url:String(formData.get("image_url")||"")||null});if(error)return;revalidatePath("/admin");revalidatePath("/retail");return;}
 
-export async function updateOrderStatus(formData:FormData){const {supabase,ok}=await requireAdmin();if(!ok)return;const id=String(formData.get("order_id")),status=String(formData.get("status"));const allowed=["pending","confirmed","processing","shipped","delivered","cancelled"];if(!allowed.includes(status))return;const {error}=await supabase.from("orders").update({status}).eq("id",id);if(error)return;revalidatePath("/admin");revalidatePath("/orders");return;}
+async function requireAdmin(){
+ const supabase=await createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return {supabase,user:null,ok:false};
+ const {data:profile}=await supabase.from("profiles").select("role,is_active").eq("id",user.id).maybeSingle();
+ return {supabase,user,ok:profile?.role==="admin"&&profile.is_active===true};
+}
+
+const refreshAdmin=()=>{revalidatePath("/admin");revalidatePath("/admin/products");revalidatePath("/admin/inventory");revalidatePath("/admin/sales");revalidatePath("/admin/reports");revalidatePath("/retail");};
+
+export async function updateStock(formData:FormData){
+ const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
+ const id=String(formData.get("product_id")||""),qty=Number(formData.get("stock_quantity"));
+ if(!id||!Number.isInteger(qty)||qty<0)return;
+ const {data:current,error:readError}=await supabase.from("products").select("stock_quantity").eq("id",id).single();
+ if(readError||!current)return;
+ const prev=current.stock_quantity??0;
+ const {error}=await supabase.from("products").update({stock_quantity:qty,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ if(qty!==prev){
+  const {error:logError}=await supabase.from("inventory_movements").insert({product_id:id,movement_type:"adjustment",quantity:qty-prev,previous_quantity:prev,new_quantity:qty,remarks:"Stock adjustment from admin dashboard",created_by:user.id});
+  if(logError)throw new Error(logError.message);
+ }
+ refreshAdmin();
+}
+
+export async function createProduct(formData:FormData){
+ const {supabase,ok}=await requireAdmin(); if(!ok)return;
+ const name=String(formData.get("name")||"").trim(),price=Number(formData.get("price")),stock=Number(formData.get("stock_quantity")),reorder=Number(formData.get("reorder_level")||5),category=String(formData.get("category_id")||"");
+ if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||!Number.isInteger(reorder)||reorder<0)return;
+ const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")+"-"+crypto.randomUUID().slice(0,5);
+ const image=String(formData.get("image_url")||"").trim();
+ const {error}=await supabase.from("products").insert({name,slug,price,stock_quantity:stock,reorder_level:reorder,category_id:category||null,description:String(formData.get("description")||"").trim(),image_url:image||null});
+ if(error)throw new Error(error.message);
+ refreshAdmin();
+}
+
+export async function updateProductDetails(formData:FormData){
+ const {supabase,ok}=await requireAdmin(); if(!ok)return;
+ const id=String(formData.get("product_id")||""),name=String(formData.get("name")||"").trim();
+ const price=Number(formData.get("price")),reorder=Number(formData.get("reorder_level")||0),category=String(formData.get("category_id")||"");
+ if(!id||!name||!Number.isFinite(price)||price<0||!Number.isInteger(reorder)||reorder<0)return;
+ const image=String(formData.get("image_url")||"").trim();
+ const {error}=await supabase.from("products").update({name,price,reorder_level:reorder,category_id:category||null,description:String(formData.get("description")||"").trim(),image_url:image||null,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ refreshAdmin();
+}
+
+export async function toggleProductActive(formData:FormData){
+ const {supabase,ok}=await requireAdmin(); if(!ok)return;
+ const id=String(formData.get("product_id")||""),active=String(formData.get("is_active"))==="true";
+ if(!id)return;
+ const {error}=await supabase.from("products").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ refreshAdmin();
+}
+
+export async function updateOrderStatus(formData:FormData){
+ const {supabase,ok}=await requireAdmin(); if(!ok)return;
+ const id=String(formData.get("order_id")||""),status=String(formData.get("status")||"");
+ const allowed=["pending","confirmed","processing","shipped","delivered","cancelled"];
+ if(!id||!allowed.includes(status))return;
+ const {error}=await supabase.from("orders").update({status}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin");revalidatePath("/admin/sales");revalidatePath("/admin/reports");revalidatePath("/orders");
+}
+
+export async function changeUserRole(formData:FormData){
+ const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
+ const id=String(formData.get("user_id")||""),role=String(formData.get("role")||"");
+ if(!id||!["admin","customer"].includes(role))return;
+ if(id===user.id&&role!=="admin")throw new Error("You cannot remove your own administrator access.");
+ const {data:target,error:targetError}=await supabase.from("profiles").select("role").eq("id",id).single();
+ if(targetError||!target)throw new Error("User not found.");
+ if(target.role==="admin"&&role!=="admin"){
+  const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true}).eq("role","admin").eq("is_active",true);
+  if((count??0)<=1)throw new Error("The last active administrator cannot be demoted.");
+ }
+ const {error}=await supabase.from("profiles").update({role,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/users");
+}
+
+export async function changeUserStatus(formData:FormData){
+ const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
+ const id=String(formData.get("user_id")||""),active=String(formData.get("is_active"))==="true";
+ if(!id)return;
+ if(id===user.id&&!active)throw new Error("You cannot disable your own account.");
+ const {data:target,error:targetError}=await supabase.from("profiles").select("role,is_active").eq("id",id).single();
+ if(targetError||!target)throw new Error("User not found.");
+ if(target.role==="admin"&&target.is_active&&!active){
+  const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true}).eq("role","admin").eq("is_active",true);
+  if((count??0)<=1)throw new Error("The last active administrator cannot be disabled.");
+ }
+ const {error}=await supabase.from("profiles").update({is_active:!active,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/users");
+}
+
+export async function updateOwnProfile(formData:FormData){
+ const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
+ const full_name=String(formData.get("full_name")||"").trim();
+ const phone=String(formData.get("phone")||"").trim();
+ const address=String(formData.get("address")||"").trim();
+ if(!full_name)throw new Error("Full name is required.");
+ const {error}=await supabase.from("profiles").update({full_name,phone:phone||null,address:address||null,updated_at:new Date().toISOString()}).eq("id",user.id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/settings");revalidatePath("/admin");
+}
