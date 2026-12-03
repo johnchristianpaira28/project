@@ -1,7 +1,16 @@
-# ERP Setup — Owner and Department Access
+# P Retail Co. — Account and Access Setup
 
-## 1. Make your trusted account the first super administrator
-Register/sign in to the app first. In Supabase SQL Editor, replace the email below with the exact email used for your app account, then run:
+## Customer access
+1. Open the website and choose **Create account**.
+2. Enter a name, phone number, email and password.
+3. Confirm the email if Supabase email confirmation is enabled.
+4. Sign in. Customer accounts open the furniture store at `/retail`.
+5. Customers can browse products, add items to their cart, check out and view `/orders`.
+
+Every new registration is assigned the `customer` role automatically. The registration form does not allow a user to choose administrator access.
+
+## First administrator setup
+There are currently no accounts assigned the administrator role. Choose the email address that should own the admin account, register that account through the website, and sign in once. Then open the Supabase SQL Editor and replace `YOUR_LOGIN_EMAIL` with the exact account email:
 
 ```sql
 update public.profiles
@@ -17,10 +26,29 @@ where o.slug = 'company-owner'
 on conflict (org_id, user_id) do update set role = excluded.role;
 ```
 
-This bootstrap step is intentionally manual so an arbitrary customer cannot become the company owner. Use a trusted account only.
+After the SQL succeeds, sign out and sign in again. The account will be routed to `/admin`. The administrator can also open `/erp` for the cross-company overview.
 
-## 2. Assign department staff
-Replace each email and organization slug as needed:
+## Admin pages
+- `/admin` — dashboard with actual sales, customer and inventory summary
+- `/admin/products` — add furniture, edit product details, show/hide products
+- `/admin/customers` — customer directory, order count and total spend
+- `/admin/sales` — orders, payment records and order status
+- `/admin/inventory` — stock quantities, reorder alerts and adjustment history
+- `/admin/reports` — monthly sales and inventory health
+- `/admin/users` — assign Admin or Customer roles and enable/disable user accounts
+- `/admin/settings` — update the admin's name, phone and address
+
+## ERP pages
+- `/erp` — Company Owner dashboard
+- `/manufacturing` — suppliers, materials, purchasing, production and quality checks
+- `/logistics` — delivery jobs, drivers, vehicles and dispatch status
+- `/retail` — customer storefront
+
+## Department roles
+Available organization slugs: `manufacturing`, `retail`, `logistics`, `company-owner`.
+Available roles: `owner`, `super_admin`, `manager`, `staff`, `viewer`.
+
+Example: assign a department manager after that staff member registers and confirms an account:
 
 ```sql
 insert into public.org_members (org_id, user_id, role)
@@ -32,14 +60,5 @@ where o.slug = 'manufacturing'
 on conflict (org_id, user_id) do update set role = excluded.role;
 ```
 
-Available organization slugs: `manufacturing`, `retail`, `logistics`, `company-owner`.
-Available roles: `owner`, `super_admin`, `manager`, `staff`, `viewer`.
-
-## 3. Open the modules
-- `/erp` — Company Owner dashboard
-- `/manufacturing` — manufacturing operations
-- `/retail` — customer storefront and retail operations
-- `/logistics` — delivery and fleet operations
-
 ## Security
-Supabase Row Level Security protects the operational tables. Never add a service-role key to a `NEXT_PUBLIC_*` environment variable or commit it to GitHub.
+Supabase Row Level Security protects customer orders, product administration and organization records. Do not publish a Supabase service-role key or put it in a `NEXT_PUBLIC_*` environment variable. Only a trusted person with database access should perform the first-administrator bootstrap.
