@@ -5,7 +5,7 @@ const php=(n:number)=>"₱"+Number(n).toLocaleString("en-PH",{maximumFractionDig
 export default async function SalesPage(){
  const supabase=await createClient();
  const [{data:orders,error},{data:transactions}]=await Promise.all([
-  supabase.from("orders").select("id,order_number,order_date,total_amount,status,payment_status,payment_method,profiles:customer_id(full_name,email)").order("order_date",{ascending:false}).limit(100),
+  supabase.from("orders").select("id,order_number,order_date,total_amount,status,payment_status,payment_method,customer:profiles!orders_customer_id_fkey(full_name)").order("order_date",{ascending:false}).limit(100),
   supabase.from("transactions").select("id,order_id,amount,payment_method,payment_status,transaction_date,reference_number").order("transaction_date",{ascending:false}).limit(30)
  ]);
  const total=(orders??[]).reduce((s:number,o:any)=>s+Number(o.total_amount||0),0);
