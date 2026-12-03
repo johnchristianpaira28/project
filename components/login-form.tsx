@@ -1,110 +1,39 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import {createClient} from "@/lib/supabase/client";
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-
-  const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/protected");
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Logging in..." : "Login"}
-              </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/sign-up"
-                className="underline underline-offset-4"
-              >
-                Sign up
-              </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  );
+export function LoginForm(){
+ const [email,setEmail]=useState("");
+ const [password,setPassword]=useState("");
+ const [error,setError]=useState<string|null>(null);
+ const [loading,setLoading]=useState(false);
+ const router=useRouter();
+ async function submit(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();setLoading(true);setError(null);
+  const supabase=createClient();
+  const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+  if(error){setError(error.message);setLoading(false);return;}
+  const {data:profile}=await supabase.from("profiles").select("role,is_active").eq("id",data.user.id).maybeSingle();
+  if(!profile?.is_active){await supabase.auth.signOut();setError("This account is disabled. Please contact the administrator.");setLoading(false);return;}
+  router.replace(profile.role==="admin"?"/admin":"/retail");router.refresh();
+ }
+ return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10">
+  <div className="w-full max-w-[468px] rounded-2xl border border-slate-200 bg-white px-8 py-10 shadow-sm sm:px-12">
+   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-2xl font-black text-white shadow-sm">P</div>
+   <h1 className="mt-5 text-center text-[28px] font-extrabold tracking-tight text-slate-900">Welcome back</h1>
+   <p className="mt-2 text-center text-[15px] text-slate-500">Sign in to manage P Retail furniture</p>
+   <form onSubmit={submit} className="mt-8 space-y-5">
+    <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-800">Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"/></label>
+    <label className="block"><span className="mb-2 block text-sm font-semibold text-slate-800">Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"/></label>
+    <div className="flex justify-end"><Link href="/auth/forgot-password" className="text-sm font-medium text-blue-700 hover:underline">Forgot password?</Link></div>
+    {error&&<p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+    <button disabled={loading} className="h-[52px] w-full rounded-lg bg-blue-600 text-base font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60">{loading?"Signing in…":"Sign in"}</button>
+   </form>
+   <p className="mt-6 text-center text-sm text-slate-500">New to P Retail? <Link href="/auth/sign-up" className="font-semibold text-blue-700 hover:underline">Create a customer account</Link></p>
+   <p className="mt-8 text-center text-xs text-slate-400">Secure access for administrators and customers</p>
+  </div>
+ </main>;
 }
