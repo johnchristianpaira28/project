@@ -1,6 +1,6 @@
 import {createClient} from "@/lib/supabase/server";
 import {updateOwnProfile} from "@/app/admin/actions";
-export const instant=false;
+export const dynamic='force-dynamic';
 export default async function SettingsPage(){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();const {data:profile}=await supabase.from("profiles").select("full_name,phone,address,role,created_at").eq("id",user!.id).maybeSingle();
  return <div><div className="mb-7"><p className="text-xs font-bold uppercase tracking-[.18em] text-blue-700">Account</p><h1 className="mt-1 text-3xl font-extrabold">Profile / Settings</h1><p className="mt-1 text-sm text-slate-500">Maintain the administrator's personal contact information.</p></div>
