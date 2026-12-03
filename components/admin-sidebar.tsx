@@ -1,22 +1,23 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {LayoutDashboard,Armchair,Users,Receipt,Boxes,ChartNoAxesCombined,ShieldCheck,Settings,Store,PackageSearch} from "lucide-react";
+import {LayoutDashboard,Armchair,Users,Receipt,Boxes,ChartNoAxesCombined,ShieldCheck,Settings,LogOut} from "lucide-react";
+import {LogoutButton} from "@/components/logout-button";
 const items=[
  {href:"/admin",label:"Dashboard",icon:LayoutDashboard},
  {href:"/admin/products",label:"Product Management",icon:Armchair},
  {href:"/admin/customers",label:"Customer Management",icon:Users},
- {href:"/admin/sales",label:"Transaction / Sales",icon:Receipt},
+ {href:"/admin/sales",label:"Transaction/Sales",icon:Receipt},
  {href:"/admin/inventory",label:"Inventory",icon:Boxes},
  {href:"/admin/reports",label:"Reports",icon:ChartNoAxesCombined},
  {href:"/admin/users",label:"User Management",icon:ShieldCheck},
- {href:"/admin/settings",label:"Profile / Settings",icon:Settings},
+ {href:"/admin/settings",label:"Profile/Settings",icon:Settings},
 ];
 export function AdminSidebar(){
  const pathname=usePathname();
- return <aside className="flex w-full flex-col border-r border-slate-200 bg-white md:fixed md:inset-y-0 md:left-0 md:w-64">
-  <div className="flex h-[76px] items-center gap-3 border-b px-5"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white">P</div><div><p className="font-extrabold tracking-tight">P Retail Co.</p><p className="text-[11px] text-slate-500">Furniture Management</p></div></div>
-  <nav className="grid grid-cols-2 gap-1 p-3 md:flex-1 md:grid-cols-1 md:content-start">{items.map(item=>{const active=pathname===item.href||(item.href!=="/admin"&&pathname.startsWith(item.href+"/"));const Icon=item.icon;return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${active?"bg-blue-50 text-blue-700 ring-1 ring-blue-100":"text-slate-600 hover:bg-slate-50 hover:text-slate-950"}`}><Icon size={18}/><span>{item.label}</span></Link>})}</nav>
-  <div className="hidden border-t p-3 md:block"><Link href="/retail" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"><Store size={18}/>View Store</Link><Link href="/erp" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"><PackageSearch size={18}/>Company ERP</Link></div>
- </aside>
+ return <aside className="z-30 flex w-full shrink-0 flex-col border-r border-slate-200 bg-[#f7f8fa] md:fixed md:inset-y-0 md:left-0 md:w-[254px]">
+  <div className="flex h-[102px] shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-5"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2f66e9] text-lg font-extrabold text-white">P</div><span className="text-[18px] font-extrabold tracking-tight text-[#161f31]">P Retail Co.</span></div>
+  <nav className="flex flex-1 flex-col gap-0 py-5">{items.map(item=>{const active=pathname===item.href||(item.href!=="/admin"&&pathname.startsWith(item.href+"/"));const Icon=item.icon;return <Link key={item.href} href={item.href} className={`relative flex h-[50px] items-center gap-4 px-6 text-[14px] transition-colors ${active?"bg-[#e8f0ff] font-bold text-[#2160db] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-[#2f66e9]":"font-normal text-[#59616d] hover:bg-white hover:text-slate-900"}`}><Icon size={18} strokeWidth={active?2.3:1.7}/><span>{item.label}</span></Link>})}</nav>
+  <div className="border-t border-slate-200 px-5 py-5"><div className="flex items-center gap-3 text-[#66707c]"><LogOut size={18}/><LogoutButton/></div></div>
+ </aside>;
 }
