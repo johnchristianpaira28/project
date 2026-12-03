@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import {useRouter} from "next/navigation";
+import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 export function LoginForm(){
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [error,setError]=useState<string|null>(null);const [loading,setLoading]=useState(false);const router=useRouter();
@@ -15,5 +16,6 @@ export function LoginForm(){
    {error&&<p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
    <button disabled={loading} className="mt-[7px] h-[53px] w-full rounded-[9px] bg-[#2f66e9] text-[16px] font-bold text-white transition hover:bg-[#2459d7] disabled:opacity-60">{loading?"Signing in…":"Sign in"}</button>
   </form>
+  <p className="mt-6 text-center text-sm text-[#8a96a8]">Don't have an account? <Link href="/auth/sign-up" className="font-semibold text-[#2f66e9] hover:underline">Create account</Link></p>
  </div></main>;
 }
