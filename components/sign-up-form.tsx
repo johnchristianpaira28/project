@@ -1,120 +1,41 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import {createClient} from "@/lib/supabase/client";
 
-export function SignUpForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [repeatPassword, setRepeatPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-
-  const handleSignUp = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
-
-    if (password !== repeatPassword) {
-      setError("Passwords do not match");
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
-        },
-      });
-      if (error) throw error;
-      router.push("/auth/sign-up-success");
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Sign up</CardTitle>
-          <CardDescription>Create a new account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSignUp}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="repeat-password">Repeat Password</Label>
-                </div>
-                <Input
-                  id="repeat-password"
-                  type="password"
-                  required
-                  value={repeatPassword}
-                  onChange={(e) => setRepeatPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Creating an account..." : "Sign up"}
-              </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Already have an account?{" "}
-              <Link href="/auth/login" className="underline underline-offset-4">
-                Login
-              </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  );
+export function SignUpForm(){
+ const [fullName,setFullName]=useState("");
+ const [phone,setPhone]=useState("");
+ const [email,setEmail]=useState("");
+ const [password,setPassword]=useState("");
+ const [repeatPassword,setRepeatPassword]=useState("");
+ const [error,setError]=useState<string|null>(null);
+ const [loading,setLoading]=useState(false);
+ const router=useRouter();
+ async function submit(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();setError(null);
+  if(password.length<8){setError("Use a password with at least 8 characters.");return;}
+  if(password!==repeatPassword){setError("Passwords do not match.");return;}
+  setLoading(true);const supabase=createClient();
+  const {error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim(),phone:phone.trim()},emailRedirectTo:`${window.location.origin}/auth/confirm?next=/retail`}});
+  if(error){setError(error.message);setLoading(false);return;}
+  router.push("/auth/sign-up-success");
+ }
+ return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10"><div className="w-full max-w-[468px] rounded-2xl border border-slate-200 bg-white px-8 py-9 shadow-sm sm:px-12">
+  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-2xl font-black text-white">P</div>
+  <h1 className="mt-5 text-center text-[28px] font-extrabold tracking-tight">Create your account</h1><p className="mt-2 text-center text-sm text-slate-500">Join P Retail Co. and shop furniture online</p>
+  <form onSubmit={submit} className="mt-7 space-y-4">
+   <label className="block"><span className="mb-2 block text-sm font-semibold">Full name</span><input required value={fullName} onChange={e=>setFullName(e.target.value)} className="h-11 w-full rounded-lg border px-4 text-sm outline-none focus:border-blue-500"/></label>
+   <label className="block"><span className="mb-2 block text-sm font-semibold">Phone number</span><input value={phone} onChange={e=>setPhone(e.target.value)} className="h-11 w-full rounded-lg border px-4 text-sm outline-none focus:border-blue-500" placeholder="09xx xxx xxxx"/></label>
+   <label className="block"><span className="mb-2 block text-sm font-semibold">Email address</span><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} className="h-11 w-full rounded-lg border px-4 text-sm outline-none focus:border-blue-500"/></label>
+   <label className="block"><span className="mb-2 block text-sm font-semibold">Password</span><input required type="password" value={password} onChange={e=>setPassword(e.target.value)} className="h-11 w-full rounded-lg border px-4 text-sm outline-none focus:border-blue-500" placeholder="At least 8 characters"/></label>
+   <label className="block"><span className="mb-2 block text-sm font-semibold">Confirm password</span><input required type="password" value={repeatPassword} onChange={e=>setRepeatPassword(e.target.value)} className="h-11 w-full rounded-lg border px-4 text-sm outline-none focus:border-blue-500"/></label>
+   {error&&<p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+   <button disabled={loading} className="h-12 w-full rounded-lg bg-blue-600 font-bold text-white hover:bg-blue-700 disabled:opacity-60">{loading?"Creating account…":"Create account"}</button>
+  </form>
+  <p className="mt-6 text-center text-sm text-slate-500">Already have an account? <Link href="/auth/login" className="font-semibold text-blue-700 hover:underline">Sign in</Link></p>
+  <p className="mt-5 text-center text-xs text-slate-400">New registrations receive customer access by default.</p>
+ </div></main>;
 }
