@@ -1,6 +1,6 @@
 import {createClient} from "@/lib/supabase/server";
 import {createProduct,updateProductDetails,toggleProductActive} from "@/app/admin/actions";
-export const instant=false;
+export const dynamic='force-dynamic';
 const php=(n:number)=>"₱"+Number(n).toLocaleString("en-PH",{maximumFractionDigits:2});
 export default async function ProductsPage(){
  const supabase=await createClient();
