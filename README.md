@@ -1,31 +1,48 @@
-# P Retail Co. Furniture ERP
+# P Retail Co. — Furniture Retail and ERP System
 
-An integrated furniture enterprise system built with **React + Next.js App Router**, **Supabase PostgreSQL/Auth/RLS**, **Vercel**, and **GitHub**.
+Built with **React + Next.js App Router**, **Supabase PostgreSQL/Auth/RLS**, and **Vercel**, with source code maintained in GitHub.
 
-## Organization modules
-- **Company Owner / Super Admin** — cross-company dashboard for recorded revenue, customer orders, inventory, production, and delivery performance.
-- **Furniture Manufacturing** — suppliers, raw materials, opening material stock, purchase orders, production work orders, and quality inspections.
-- **Furniture Retail & Sales** — furniture catalog, customer authentication, cart, secure checkout, orders, transactions, and retail inventory.
-- **Furniture Delivery & Logistics** — drivers, vehicles, delivery creation/scheduling, dispatch status, and delivery event history.
+## Customer experience
+- Customer sign-up and sign-in
+- Furniture catalogue, search and category filtering
+- Shopping cart and secure database checkout
+- Customer order history and order status
+
+## Administrator workspace
+- Dashboard and sales overview
+- Product creation, editing and publishing
+- Customer management
+- Transaction and sales monitoring
+- Inventory adjustments and movement history
+- Reports for sales and inventory health
+- User roles and account status
+- Administrator profile settings
+
+## Integrated ERP organizations
+- **Furniture Manufacturing** — suppliers, materials, purchasing, production work orders and quality checks
+- **Furniture Retail & Sales** — products, customers, checkout, orders and inventory
+- **Furniture Delivery & Logistics** — deliveries, drivers, vehicles, dispatch status and event history
+- **Company Owner / Super Admin** — cross-organization overview
 
 ## Main routes
-- `/erp` — company owner dashboard
-- `/manufacturing` — manufacturing operations
-- `/retail` — customer storefront and retail
-- `/logistics` — delivery and fleet operations
-- `/admin` — existing retail admin dashboard
+- `/auth/login` — shared admin/customer sign-in
+- `/auth/sign-up` — customer registration
+- `/retail` — customer storefront
 - `/orders` — customer order history
+- `/admin` — administrator dashboard
+- `/admin/products`, `/admin/customers`, `/admin/sales`, `/admin/inventory`, `/admin/reports`, `/admin/users`, `/admin/settings` — admin modules
+- `/erp`, `/manufacturing`, `/logistics` — ERP modules
 
-## Setup
-1. Configure the Vercel environment variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key).
-2. Register and sign in with your trusted owner account.
-3. Follow [ERP_SETUP.md](./ERP_SETUP.md) to bootstrap the first Company Owner / Super Admin and assign department roles.
+## Setup and access
+1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy anon key) in Vercel.
+2. Customers register through `/auth/sign-up`.
+3. Register the trusted administrator account as a customer, then follow [ERP_SETUP.md](./ERP_SETUP.md) to promote that chosen account.
 4. Run locally with `npm install` and `npm run dev`.
 
-## Documentation
-- [Full ERP project plan](./ERP_PROJECT_PLAN.md)
-- [Owner and department setup](./ERP_SETUP.md)
-- [Retail setup and seeded products](./README_P_RETAIL.md)
+## Database / documentation
+- [ERP project plan](./ERP_PROJECT_PLAN.md)
+- [Account and access setup](./ERP_SETUP.md)
+- Supabase migrations and seed data are in `supabase/migrations`.
 
 ## Security
-The database uses Row Level Security for organization membership and operations. Never expose or commit a Supabase service-role key. Admin bootstrap is intentionally manual and must be performed for a trusted account only.
+RLS is enabled on the exposed operational tables. Customer sign-up always gives the customer role by default. Administrator access is assigned explicitly by a trusted administrator through the Supabase database. Never commit or expose a Supabase service-role key.
