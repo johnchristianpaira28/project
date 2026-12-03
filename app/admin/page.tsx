@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
-export const instant=false;
+export const dynamic='force-dynamic';
 const money=(v:number)=>"₱"+v.toLocaleString("en-PH",{maximumFractionDigits:0});
 function Metric({label,value,caption,alert=false}:{label:string;value:string|number;caption:string;alert?:boolean}){return <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">{label}</p><p className={`mt-3 text-3xl font-extrabold tracking-tight ${alert?"text-rose-600":"text-slate-900"}`}>{value}</p><p className="mt-2 text-xs text-slate-400">{caption}</p></article>}
 export default async function AdminDashboard(){
