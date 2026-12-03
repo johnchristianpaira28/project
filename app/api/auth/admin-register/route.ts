@@ -11,7 +11,7 @@ export async function POST(request:Request){
   if(typeof adminCode!=="string"||adminCode.length===0||adminCode!==expectedCode) return NextResponse.json({error:"Invalid admin authorization code."},{status:403});
   if(typeof fullName!=="string"||!fullName.trim()||typeof email!=="string"||!email.trim()||typeof password!=="string"||password.length<8) return NextResponse.json({error:"Please provide a name, valid email, and password with at least 8 characters."},{status:400});
   const supabase=createClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-  const {data,error}=await supabase.auth.admin.createUser({email:email.trim(),password,email_confirm:false,user_metadata:{full_name:fullName.trim(),phone:typeof phone==="string"?phone.trim():""}});
+  const {data,error}=await supabase.auth.admin.createUser({email:email.trim(),password,email_confirm:true,user_metadata:{full_name:fullName.trim(),phone:typeof phone==="string"?phone.trim():""}});
   if(error) return NextResponse.json({error:error.message},{status:400});
   const {error:profileError}=await supabase.from("profiles").upsert({id:data.user.id,full_name:fullName.trim(),phone:typeof phone==="string"?phone.trim():null,role:"admin",is_active:true},{onConflict:"id"});
   if(profileError){
