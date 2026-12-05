@@ -1,4 +1,4 @@
-# P Retail Co. — Account and Access Setup
+# P-Retail Furniture — Account and Access Setup
 
 ## Customer access
 1. Open the website and choose **Create account**.
