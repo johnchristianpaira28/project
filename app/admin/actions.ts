@@ -153,6 +153,26 @@ export async function changeUserStatus(formData:FormData){
  revalidatePath("/admin/users");
 }
 
+
+export async function resetUserPassword(formData:FormData){
+ const {user,ok}=await requireAdmin();
+ if(!ok||!user)redirect("/auth/login");
+ const id=String(formData.get("user_id")||"");
+ const password=String(formData.get("password")||"");
+ if(!id||password.length<8)redirect("/admin/users?error=reset_invalid");
+ if(id===user.id)redirect("/admin/users?error=reset_self");
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!serviceKey)redirect("/admin/users?error=config");
+ const admin=createAdminClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
+ const {data:target,error:targetError}=await admin.auth.admin.getUserById(id);
+ if(targetError||!target.user)redirect("/admin/users?error=reset_failed");
+ const {error}=await admin.auth.admin.updateUserById(id,{password});
+ if(error)redirect("/admin/users?error=reset_failed");
+ revalidatePath("/admin/users");
+ redirect("/admin/users?reset=1");
+}
+
 export async function updateOwnProfile(formData:FormData){
  const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
  const full_name=String(formData.get("full_name")||"").trim();
