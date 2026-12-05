@@ -1,4 +1,4 @@
-# P Retail Co. — Furniture Retail and ERP System
+# P-Retail Furniture — Furniture Retail and ERP System
 
 Built with **React + Next.js App Router**, **Supabase PostgreSQL/Auth/RLS**, and **Vercel**, with source code maintained in GitHub.
 
