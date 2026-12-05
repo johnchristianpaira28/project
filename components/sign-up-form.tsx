@@ -4,6 +4,18 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 
+
+function friendlySignupError(error:{message?:string;code?:string}){
+ const detail=`${error.code??""} ${error.message??""}`.toLowerCase();
+ if(detail.includes("over_email_send_rate_limit")||detail.includes("email rate limit exceeded")){
+  return "Supabase has reached its built-in limit of 2 confirmation emails per hour for this whole project. Multiple accounts are allowed, but new customer sign-ups need confirmation email delivery. Please try again after the limit resets, or ask the system owner to configure custom SMTP.";
+ }
+ if(detail.includes("email_address_not_authorized")){
+  return "The built-in Supabase email service only sends to project team addresses. Configure custom SMTP to send confirmation emails to customer addresses.";
+ }
+ return error.message||"Unable to create your account. Please try again.";
+}
+
 export function SignUpForm(){
  const [role,setRole]=useState<"customer"|"admin">("customer");
  const [fullName,setFullName]=useState(""); const [phone,setPhone]=useState("");
@@ -26,7 +38,7 @@ export function SignUpForm(){
   }
   const supabase=createClient();
   const {error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim(),phone:phone.trim()},emailRedirectTo:`${window.location.origin}/auth/confirm?next=/retail`}});
-  if(error){setError(error.message);setLoading(false);return;}
+  if(error){setError(friendlySignupError(error));setLoading(false);return;}
   router.push("/auth/sign-up-success");
  }
  return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10"><div className="w-full max-w-[468px] rounded-2xl border border-slate-200 bg-white px-8 py-9 shadow-sm sm:px-12">
