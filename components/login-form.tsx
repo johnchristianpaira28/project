@@ -9,7 +9,7 @@ export function LoginForm(){
  return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10"><div className="w-full max-w-[468px] rounded-[13px] border border-[#d9e0e9] bg-white px-[46px] py-[44px] shadow-[0_2px_6px_rgba(15,23,42,.06)]">
   <div className="mx-auto flex h-[47px] w-[47px] items-center justify-center rounded-[10px] bg-[#2f66e9] text-[22px] font-extrabold text-white">P</div>
   <h1 className="mt-[18px] text-center text-[28px] font-extrabold tracking-tight text-[#182338]">Welcome back</h1>
-  <p className="mt-2 text-center text-[15px] text-[#8a96a8]">Sign in to manage P Retail furniture assets</p>
+  <p className="mt-2 text-center text-[15px] text-[#8a96a8]">Sign in to manage P-Retail Furniture assets</p>
   <form onSubmit={submit} className="mt-[34px] space-y-[20px]">
    <label className="block"><span className="mb-[9px] block text-[14px] font-semibold text-[#172033]">Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="h-[50px] w-full rounded-[9px] border border-[#d6dce5] bg-white px-4 text-[14px] text-[#263248] outline-none focus:border-[#2f66e9] focus:ring-2 focus:ring-blue-100"/></label>
    <label className="block"><span className="mb-[9px] block text-[14px] font-semibold text-[#172033]">Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="h-[50px] w-full rounded-[9px] border border-[#d6dce5] bg-white px-4 text-[14px] outline-none focus:border-[#2f66e9] focus:ring-2 focus:ring-blue-100"/></label>
