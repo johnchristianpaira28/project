@@ -31,7 +31,7 @@ export function SignUpForm(){
  }
  return <main className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 py-10"><div className="w-full max-w-[468px] rounded-2xl border border-slate-200 bg-white px-8 py-9 shadow-sm sm:px-12">
   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-2xl font-black text-white">P</div>
-  <h1 className="mt-5 text-center text-[28px] font-extrabold tracking-tight">Create your account</h1><p className="mt-2 text-center text-sm text-slate-500">Join P Retail Co.</p>
+  <h1 className="mt-5 text-center text-[28px] font-extrabold tracking-tight">Create your account</h1><p className="mt-2 text-center text-sm text-slate-500">Join P-Retail Furniture</p>
   <div className="mt-6 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
    <button type="button" onClick={()=>{setRole("customer");setError(null);}} className={`rounded-md py-2.5 text-sm font-semibold ${role==="customer"?"bg-white text-blue-700 shadow-sm":"text-slate-600"}`}>Customer</button>
    <button type="button" onClick={()=>{setRole("admin");setError(null);}} className={`rounded-md py-2.5 text-sm font-semibold ${role==="admin"?"bg-white text-blue-700 shadow-sm":"text-slate-600"}`}>Admin</button>
