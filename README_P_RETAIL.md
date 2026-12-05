@@ -1,4 +1,4 @@
-# P Retail Co. Furniture Retail Management System
+# P-Retail Furniture Furniture Retail Management System
 
 Online stack: Next.js + Supabase + Vercel + GitHub.
 
