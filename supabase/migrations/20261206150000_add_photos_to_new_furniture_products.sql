@@ -1,0 +1,10 @@
+-- Add product photos for the newer furniture catalogue items.
+update public.products set image_url='https://media.homecentre.com/i/homecentre/162480568-162480568-HC24082020_01-2100.jpg',updated_at=now() where slug='five-tier-wardrobe-cabinet';
+update public.products set image_url='https://media.adeo.com/mkp/1c7cbd82fbedee2c8102e0ab1c437f34/media.jpg',updated_at=now() where slug='l-shaped-corner-desk';
+update public.products set image_url='https://i5.walmartimages.com/seo/92-Teddy-Fabric-Corner-Couch-Modern-L-Shaped-Couch-with-Support-Pillows-5-Seater-Sectional-Sofa-for-Living-Room-Gray_f267e987-f093-48fa-ac56-7560b24f5d3f.6ad8e37a410098a84fa17477fbd63cfb.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768',updated_at=now() where slug='l-shaped-fabric-sectional';
+update public.products set image_url='https://pisces.bbystatic.com/image2/BestBuy_US/images/products/70ffaea9-ed0b-46f3-80f3-1bbe80cbb315.jpg',updated_at=now() where slug='mesh-ergonomic-office-chair';
+update public.products set image_url='https://www.fdbmobler.com/cdn/shop/files/J52G-Gyngestol-Eg-Boerge-Mogensen-6.jpg?v=1733832117&width=1273',updated_at=now() where slug='rocking-chair-natural-oak';
+update public.products set image_url='https://www.kozynest.com.au/cdn/shop/files/Large_Round_Calacatta_Viola_Marble_Side_Table_9eadf448-047a-49ca-8501-ec40d55dc4ad.webp?crop=center&height=864&v=1775200810&width=864',updated_at=now() where slug='round-marble-side-table';
+update public.products set image_url='https://www.cfurniture.ie/cdn/shop/products/Harrison_3_foot_Single_Bed_Frame.jpg?v=1765453200&width=768',updated_at=now() where slug='solid-wood-single-bed-frame';
+update public.products set image_url='https://http2.mlstatic.com/D_NQ_NP_773363-MCO78803432393_082024-O.webp',updated_at=now() where slug='wall-mounted-floating-shelf-set';
+update public.products set image_url='https://mobileimages.lowes.com/productimages/af2a9e5b-3576-4269-b344-655255a95ea6/98350473.jpeg?size=pdhz',updated_at=now() where slug='wooden-dining-chair-set-of-2';
