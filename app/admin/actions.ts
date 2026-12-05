@@ -2,6 +2,8 @@
 
 import {revalidatePath} from "next/cache";
 import {createClient} from "@/lib/supabase/server";
+import {redirect} from "next/navigation";
+import {createClient as createAdminClient} from "@supabase/supabase-js";
 
 async function requireAdmin(){
  const supabase=await createClient();
@@ -12,6 +14,55 @@ async function requireAdmin(){
 }
 
 const refreshAdmin=()=>{revalidatePath("/admin");revalidatePath("/admin/products");revalidatePath("/admin/inventory");revalidatePath("/admin/sales");revalidatePath("/admin/reports");revalidatePath("/retail");};
+
+export async function createCustomerAccount(formData:FormData){
+ const {user,ok}=await requireAdmin();
+ if(!ok||!user)redirect("/auth/login");
+
+ const fullName=String(formData.get("full_name")||"").trim();
+ const email=String(formData.get("email")||"").trim().toLowerCase();
+ const phone=String(formData.get("phone")||"").trim();
+ const password=String(formData.get("password")||"");
+ if(!fullName||!/^\S+@\S+\.\S+$/.test(email)||password.length<8){
+  redirect("/admin/users?error=invalid");
+ }
+
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!serviceKey)redirect("/admin/users?error=config");
+
+ const admin=createAdminClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
+ const {data,error}=await admin.auth.admin.createUser({
+  email,
+  password,
+  email_confirm:true,
+  user_metadata:{full_name:fullName,phone}
+ });
+ if(error){
+  const message=error.message.toLowerCase();
+  if(message.includes("already")||message.includes("registered")||message.includes("exists")){
+   redirect("/admin/users?error=exists");
+  }
+  redirect("/admin/users?error=create");
+ }
+ if(!data.user)redirect("/admin/users?error=create");
+
+ const {error:profileError}=await admin.from("profiles").upsert({
+  id:data.user.id,
+  full_name:fullName,
+  phone:phone||null,
+  role:"customer",
+  is_active:true
+ },{onConflict:"id"});
+ if(profileError){
+  await admin.auth.admin.deleteUser(data.user.id);
+  redirect("/admin/users?error=profile");
+ }
+
+ revalidatePath("/admin/users");
+ revalidatePath("/admin/customers");
+ redirect("/admin/users?created=1");
+}
 
 export async function updateStock(formData:FormData){
  const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
