@@ -1,4 +1,4 @@
-# P Retail Co. Furniture ERP — Project Plan
+# P-Retail Furniture Furniture ERP — Project Plan
 
 ## System overview
 Build an integrated furniture enterprise resource planning system using GitHub, React/Next.js (App Router), Supabase PostgreSQL/Auth/RLS, and Vercel deployment.
