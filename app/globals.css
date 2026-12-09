@@ -138,3 +138,20 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* P-Retail dashboard motion and visual polish */
+.metric-icon-blue { background: #eaf1ff; color: #2861d8; }
+.metric-icon-violet { background: #f1edff; color: #7252c7; }
+.metric-icon-amber { background: #fff5df; color: #c08319; }
+.metric-icon-green { background: #e7f8ef; color: #168451; }
+.dashboard-welcome { isolation: isolate; }
+.chart-bar { transform-origin: bottom; animation: chart-rise 650ms cubic-bezier(.2,.8,.2,1) both; }
+.chart-value { pointer-events: none; }
+@keyframes chart-rise {
+  from { transform: scaleY(.18); opacity: .45; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-bar { animation: none; }
+}
