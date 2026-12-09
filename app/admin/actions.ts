@@ -199,3 +199,28 @@ export async function updateOwnProfile(formData:FormData){
  if(error)throw new Error(error.message);
  revalidatePath("/admin/settings");revalidatePath("/admin");
 }
+
+export async function createSupplier(formData:FormData){
+ const {supabase,ok}=await requireAdmin();if(!ok)redirect("/auth/login");
+ const name=String(formData.get("name")||"").trim();
+ const contact_name=String(formData.get("contact_name")||"").trim();
+ const email=String(formData.get("email")||"").trim().toLowerCase();
+ const phone=String(formData.get("phone")||"").trim();
+ const address=String(formData.get("address")||"").trim();
+ if(!name)redirect("/admin/suppliers");
+ const {error}=await supabase.from("suppliers").insert({name,contact_name:contact_name||null,email:email||null,phone:phone||null,address:address||null,status:"active"});
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/suppliers");redirect("/admin/suppliers?created=1");
+}
+export async function updateSupplier(formData:FormData){
+ const {supabase,ok}=await requireAdmin();if(!ok)redirect("/auth/login");
+ const id=String(formData.get("supplier_id")||""),name=String(formData.get("name")||"").trim();
+ if(!id||!name)return;
+ const contact_name=String(formData.get("contact_name")||"").trim();
+ const email=String(formData.get("email")||"").trim().toLowerCase();
+ const phone=String(formData.get("phone")||"").trim();
+ const address=String(formData.get("address")||"").trim();
+ const {error}=await supabase.from("suppliers").update({name,contact_name:contact_name||null,email:email||null,phone:phone||null,address:address||null}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/suppliers");redirect("/admin/suppliers?updated=1");
+}
