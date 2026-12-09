@@ -59,86 +59,38 @@
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
 }
-
 
 /* Consistent, smooth interactions across the entire application */
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  a,
-  button,
-  [role="button"],
-  input,
-  select,
-  textarea {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  a,
-  button,
-  [role="button"] {
+  html { scroll-behavior: smooth; }
+  a, button, [role="button"], input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  a, button, [role="button"] {
     transition-property: color, background-color, border-color, box-shadow, opacity, transform;
     transition-duration: 180ms;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
-    cursor: pointer;
-  }
-
-  button:active:not(:disabled),
-  [role="button"]:active:not([aria-disabled="true"]) {
-    transform: scale(0.98);
-  }
-
-  a:focus-visible,
-  button:focus-visible,
-  [role="button"]:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"]) { transform: scale(0.98); }
+  a:focus-visible, button:focus-visible, [role="button"]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 2px solid hsl(221 83% 58%);
     outline-offset: 3px;
   }
-
-  input,
-  select,
-  textarea {
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-  }
-
-  input:focus,
-  select:focus,
-  textarea:focus {
-    box-shadow: 0 0 0 3px rgb(47 102 233 / 12%);
-  }
+  input, select, textarea { transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+  input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgb(47 102 233 / 12%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
 }
-
 
 /* P-Retail dashboard motion and visual polish */
 .metric-icon-blue { background: #eaf1ff; color: #2861d8; }
@@ -152,6 +104,21 @@
   from { transform: scaleY(.18); opacity: .45; }
   to { transform: scaleY(1); opacity: 1; }
 }
+
+/* Product management card and panel interactions */
+.product-card { animation: product-card-enter 480ms cubic-bezier(.2,.8,.2,1) both; }
+.product-image img { will-change: transform; }
+.product-popover { animation: product-panel-enter 180ms cubic-bezier(.2,.8,.2,1) both; }
+.product-edit-panel { animation: product-panel-enter 220ms cubic-bezier(.2,.8,.2,1) both; transform-origin: top; }
+@keyframes product-card-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes product-panel-enter {
+  from { opacity: 0; transform: translateY(-6px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .chart-bar { animation: none; }
+  .chart-bar, .product-card, .product-popover, .product-edit-panel { animation: none; }
 }
