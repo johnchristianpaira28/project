@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {useMemo,useState} from "react";
 import {placeOrder} from "@/app/checkout/actions";
 type Product={id:string;name:string;slug:string;description:string;price:number;stock_quantity:number;image_url:string|null;category:string};
