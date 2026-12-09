@@ -122,3 +122,41 @@
 @media (prefers-reduced-motion: reduce) {
   .chart-bar, .product-card, .product-popover, .product-edit-panel { animation: none; }
 }
+
+
+/* Application-wide polish: gentle motion without slowing down interactions */
+@layer base {
+  :root { color-scheme: light; }
+  body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgb(59 130 246 / 18%); color: #173b86; }
+  a { text-decoration-thickness: from-font; text-underline-offset: 3px; }
+  button, [role="button"], summary { touch-action: manipulation; }
+  details > summary { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+  img { backface-visibility: hidden; }
+  table tbody tr { transition: background-color 160ms ease; }
+  table tbody tr:hover { background-color: rgb(241 245 249 / 65%); }
+  input::placeholder, textarea::placeholder { transition: color 160ms ease; }
+  input:focus::placeholder, textarea:focus::placeholder { color: #94a3b8; }
+}
+
+html { scrollbar-gutter: stable; }
+body { overscroll-behavior-y: none; }
+main { animation: page-content-enter 320ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes page-content-enter {
+  from { opacity: .72; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+:where(.rounded-xl, .rounded-2xl, .rounded-lg)[class*="border"] {
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+:where(input, select, textarea):disabled,
+button:disabled { cursor: not-allowed; opacity: .6; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { border: 2px solid #f1f5f9; border-radius: 999px; background: #cbd5e1; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
+}
