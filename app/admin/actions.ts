@@ -80,6 +80,22 @@ export async function updateStock(formData:FormData){
  refreshAdmin();
 }
 
+export async function addStock(formData:FormData){
+ const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
+ const id=String(formData.get("product_id")||""),quantity=Number(formData.get("quantity"));
+ if(!id||!Number.isInteger(quantity)||quantity<=0)return;
+ const {data:current,error:readError}=await supabase.from("products").select("stock_quantity").eq("id",id).single();
+ if(readError||!current)throw new Error("Inventory item not found.");
+ const previous=current.stock_quantity??0;
+ const next=previous+quantity;
+ const {error}=await supabase.from("products").update({stock_quantity:next,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)throw new Error(error.message);
+ const {error:logError}=await supabase.from("inventory_movements").insert({product_id:id,movement_type:"adjustment",quantity,previous_quantity:previous,new_quantity:next,remarks:"New stock received from inventory page",created_by:user.id});
+ if(logError)throw new Error(logError.message);
+ refreshAdmin();
+ redirect("/admin/inventory?added=1");
+}
+
 export async function createProduct(formData:FormData){
  const {supabase,ok}=await requireAdmin(); if(!ok)return;
  const name=String(formData.get("name")||"").trim(),price=Number(formData.get("price")),stock=Number(formData.get("stock_quantity")),reorder=Number(formData.get("reorder_level")||5),category=String(formData.get("category_id")||"");
