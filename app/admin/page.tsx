@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Armchair, Boxes, CalendarDays, ShoppingBag, Users, Wallet } from "lucide-react";
+import { ArrowUpRight, Armchair, Boxes, CalendarDays, ShoppingBag, Users, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
