@@ -189,6 +189,46 @@ export async function resetUserPassword(formData:FormData){
  redirect("/admin/users?reset=1");
 }
 
+
+export async function createStaffManagerAccount(formData:FormData){
+ const {user,ok}=await requireAdmin();
+ if(!ok||!user)redirect("/auth/login");
+ const fullName=String(formData.get("full_name")||"").trim();
+ const email=String(formData.get("email")||"").trim().toLowerCase();
+ const phone=String(formData.get("phone")||"").trim();
+ const password=String(formData.get("password")||"");
+ const role=String(formData.get("org_role")||"");
+ const orgSlug=String(formData.get("org_slug")||"");
+ const allowedRoles=["staff","manager"];
+ const allowedOrgs=["manufacturing","retail","logistics"];
+ if(!fullName||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8||!allowedRoles.includes(role)||!allowedOrgs.includes(orgSlug)){
+  redirect("/admin/users?error=staff_invalid");
+ }
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!serviceKey)redirect("/admin/users?error=config");
+ const admin=createAdminClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
+ const {data:org,error:orgError}=await admin.from("organizations").select("id").eq("slug",orgSlug).single();
+ if(orgError||!org)redirect("/admin/users?error=staff_org");
+ const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:fullName,phone}});
+ if(error||!data.user){
+  if(error?.message.toLowerCase().includes("already")||error?.message.toLowerCase().includes("registered"))redirect("/admin/users?error=exists");
+  redirect("/admin/users?error=staff_create");
+ }
+ const {error:profileError}=await admin.from("profiles").upsert({id:data.user.id,full_name:fullName,phone:phone||null,role:"customer",is_active:true},{onConflict:"id"});
+ if(profileError){
+  await admin.auth.admin.deleteUser(data.user.id);
+  redirect("/admin/users?error=profile");
+ }
+ const {error:membershipError}=await admin.from("org_members").upsert({org_id:org.id,user_id:data.user.id,role},{onConflict:"org_id,user_id"});
+ if(membershipError){
+  await admin.auth.admin.deleteUser(data.user.id);
+  redirect("/admin/users?error=staff_membership");
+ }
+ revalidatePath("/admin/users");
+ redirect("/admin/users?staff_created=1");
+}
+
 export async function updateOwnProfile(formData:FormData){
  const {supabase,user,ok}=await requireAdmin(); if(!ok||!user)return;
  const full_name=String(formData.get("full_name")||"").trim();
