@@ -132,7 +132,7 @@ export async function confirmOrderPayment(formData:FormData){
  if(!ok)redirect("/auth/login");
  const id=String(formData.get("order_id")||"");
  if(!id)return;
- const {error}=await supabase.from("orders").update({payment_status:"paid"}).eq("id",id);
+ const {error}=await supabase.rpc("confirm_order_payment",{p_order_id:id});
  if(error)throw new Error(error.message);
  revalidatePath("/admin/payments");
  revalidatePath("/admin/sales");
