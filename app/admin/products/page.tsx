@@ -1,4 +1,5 @@
 import { ArrowUpRight, Armchair, Boxes, PackagePlus, Search, Sparkles } from "lucide-react";
+import {ProductImage} from "@/components/product-image";
 import { createClient } from "@/lib/supabase/server";
 import { createProduct, updateProductDetails, toggleProductActive } from "@/app/admin/actions";
 
@@ -95,11 +96,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         {productList.map((product: any, index: number) => (
           <article key={product.id} style={{ animationDelay: Math.min(index * 55, 440) + "ms" }} className="product-card group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.035)] transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-[0_18px_38px_rgba(37,99,235,0.13)]">
             <div className="product-image relative h-[190px] overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
-              {product.image_url ? (
-                <img src={product.image_url} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-100 group-hover:object-contain group-hover:bg-slate-100" />
-              ) : (
-                <div className="flex h-full items-center justify-center text-6xl text-slate-400 transition-transform duration-500 group-hover:scale-110"><Armchair size={58} strokeWidth={1.2} /></div>
-              )}
+              <ProductImage src={product.image_url} alt={product.name} category={product.categories?.name ?? "Furniture"} className="h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-100 group-hover:object-contain group-hover:bg-slate-100"/>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90" />
               <div className="absolute left-3 top-3 flex flex-wrap gap-2">
                 <span className="rounded-full border border-white/50 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-700 shadow-sm backdrop-blur">{product.categories?.name ?? "Furniture"}</span>
