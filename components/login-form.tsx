@@ -18,5 +18,6 @@ export function LoginForm(){
    <button disabled={loading} className="mt-[7px] h-[53px] w-full rounded-[9px] bg-[#2f66e9] text-[16px] font-bold text-white transition hover:bg-[#2459d7] disabled:opacity-60">{loading?"Signing in…":"Sign in"}</button>
   </form>
   <p className="mt-6 text-center text-sm text-[#8a96a8]">Don't have an account? <Link href="/auth/sign-up" className="font-semibold text-[#2f66e9] hover:underline">Create account</Link></p>
+  <div className="mt-5 border-t border-[#edf0f4] pt-5"><Link href="/retail" className="flex h-[48px] w-full items-center justify-center rounded-[9px] border border-[#2f66e9] bg-white text-[14px] font-bold text-[#2f66e9] transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-100">Browse as customer <span aria-hidden="true" className="ml-2">→</span></Link><p className="mt-2 text-center text-xs text-[#8a96a8]">Explore furniture without signing in. Sign in or create an account when you’re ready to order.</p></div>
  </div></main>;
 }
