@@ -7,18 +7,24 @@ const dateLabel=(value:string)=>new Date(value).toLocaleDateString("en-PH",{year
 const orgLabels:Record<string,string>={manufacturing:"Furniture Manufacturing",retail:"Furniture Retail & Sales",logistics:"Furniture Delivery & Logistics"};
 export default async function UsersPage({searchParams}:{searchParams:Promise<{q?:string;created?:string;reset?:string;error?:string;staff_created?:string}>}){
  const {q="",created,reset,error,staff_created}=await searchParams;
- const supabase=await createClient();const {data,error:loadError}=await supabase.rpc("admin_user_directory");
+ const supabase=await createClient();
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
  let organizations:any[]=[];let membershipRows:any[]=[];let accessError=false;
+ let data:any[]|null=null;let loadError:any=null;
  if(url&&serviceKey){
   const admin=createAdminClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-  const [orgResult,memberResult]=await Promise.all([
+  const [directoryResult,orgResult,memberResult]=await Promise.all([
+   supabase.rpc("admin_user_directory"),
    admin.from("organizations").select("id,name,slug").in("slug",["manufacturing","retail","logistics"]).order("name"),
    admin.from("org_members").select("user_id,role,organizations(slug,name)")
   ]);
+  data=directoryResult.data;loadError=directoryResult.error;
   organizations=orgResult.data??[];membershipRows=memberResult.data??[];
   accessError=!!orgResult.error||!!memberResult.error;
- }else accessError=true;
+ }else{
+  const directoryResult=await supabase.rpc("admin_user_directory");
+  data=directoryResult.data;loadError=directoryResult.error;accessError=true;
+ }
  const membershipByUser=new Map<string,any[]>();
  for(const m of membershipRows){const list=membershipByUser.get(m.user_id)??[];list.push(m);membershipByUser.set(m.user_id,list);}
  const rows=(data??[]).filter((u:any)=>[u.full_name,u.email,u.role,...(membershipByUser.get(u.id)??[]).map((m:any)=>m.role+" "+m.organizations?.name)].some(v=>String(v??"").toLowerCase().includes(q.toLowerCase())));
