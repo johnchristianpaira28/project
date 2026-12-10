@@ -127,6 +127,19 @@ export async function toggleProductActive(formData:FormData){
  refreshAdmin();
 }
 
+export async function confirmOrderPayment(formData:FormData){
+ const {supabase,ok}=await requireAdmin();
+ if(!ok)redirect("/auth/login");
+ const id=String(formData.get("order_id")||"");
+ if(!id)return;
+ const {error}=await supabase.from("orders").update({payment_status:"paid"}).eq("id",id);
+ if(error)throw new Error(error.message);
+ revalidatePath("/admin/payments");
+ revalidatePath("/admin/sales");
+ revalidatePath("/admin");
+ revalidatePath("/orders");
+}
+
 export async function updateOrderStatus(formData:FormData){
  const {supabase,ok}=await requireAdmin(); if(!ok)return;
  const id=String(formData.get("order_id")||""),status=String(formData.get("status")||"");
