@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {LayoutDashboard,Armchair,Users,Receipt,Boxes,Truck,ChartNoAxesCombined,ShieldCheck,Settings,LogOut,ShoppingCart} from "lucide-react";
+import {LayoutDashboard,Armchair,Users,Receipt,Boxes,Truck,Calculator,ChartNoAxesCombined,ShieldCheck,Settings,LogOut,ShoppingCart} from "lucide-react";
 import {LogoutButton} from "@/components/logout-button";
 const items=[
  {href:"/admin",label:"Dashboard",icon:LayoutDashboard},
@@ -11,6 +11,7 @@ const items=[
  {href:"/admin/pos",label:"POS / Cashier",icon:ShoppingCart},
  {href:"/admin/inventory",label:"Inventory",icon:Boxes},
  {href:"/admin/suppliers",label:"Suppliers",icon:Truck},
+ {href:"/admin/costing",label:"Product Costing",icon:Calculator},
  {href:"/admin/reports",label:"Reports",icon:ChartNoAxesCombined},
  {href:"/admin/users",label:"User Management",icon:ShieldCheck},
  {href:"/admin/settings",label:"Profile/Settings",icon:Settings},
