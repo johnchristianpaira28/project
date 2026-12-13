@@ -33,6 +33,8 @@ export default async function CostingPage() {
       </div>
     </section>
 
+    <div role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Sample data notice:</strong> Records marked “SAMPLE DATA ONLY” are illustrative examples for testing and BI practice. Replace them with actual costs and supplier figures before using them for business decisions.</div>
+
     {(productError || costError) && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{productError?.message || costError?.message}</p>}
 
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -87,7 +89,7 @@ export default async function CostingPage() {
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <h3 className="font-bold text-slate-900">Cost history</h3>
       <p className="mt-1 text-xs text-slate-500">Previous dated cost records remain saved when you enter a new effective date.</p>
-      {history.length ? <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="text-xs uppercase text-slate-500"><tr><th className="py-2">Product</th><th className="py-2">Effective date</th><th className="py-2">Materials</th><th className="py-2">Labor</th><th className="py-2">Overhead</th><th className="py-2">Total / unit</th></tr></thead><tbody className="divide-y divide-slate-100">{history.map((item: any) => <tr key={item.id}><td className="py-3 font-medium text-slate-800">{rows.find((p: any) => p.id === item.product_id)?.name ?? "Product"}</td><td className="py-3">{item.effective_date}</td><td className="py-3">{php(item.material_cost)}</td><td className="py-3">{php(item.labor_cost)}</td><td className="py-3">{php(item.overhead_cost)}</td><td className="py-3 font-bold">{php(item.total_unit_cost)}</td></tr>)}</tbody></table></div> : <p className="mt-4 rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No cost history yet. Add a cost record for a furniture product above.</p>}
+      {history.length ? <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-xs uppercase text-slate-500"><tr><th className="py-2">Product</th><th className="py-2">Effective date</th><th className="py-2">Materials</th><th className="py-2">Labor</th><th className="py-2">Overhead</th><th className="py-2">Total / unit</th><th className="py-2">Record notes</th></tr></thead><tbody className="divide-y divide-slate-100">{history.map((item: any) => <tr key={item.id}><td className="py-3 font-medium text-slate-800">{rows.find((p: any) => p.id === item.product_id)?.name ?? "Product"}</td><td className="py-3">{item.effective_date}</td><td className="py-3">{php(item.material_cost)}</td><td className="py-3">{php(item.labor_cost)}</td><td className="py-3">{php(item.overhead_cost)}</td><td className="py-3 font-bold">{php(item.total_unit_cost)}</td><td className="py-3 text-xs text-slate-500">{item.notes ?? "—"}</td></tr>)}</tbody></table></div> : <p className="mt-4 rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">No cost history yet. Add a cost record for a furniture product above.</p>}
     </section>
   </div>;
 }
