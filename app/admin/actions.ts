@@ -212,7 +212,7 @@ export async function createStaffManagerAccount(formData:FormData){
  const password=String(formData.get("password")||"");
  const role=String(formData.get("org_role")||"");
  const orgSlug=String(formData.get("org_slug")||"");
- const allowedRoles=["staff","manager"];
+ const allowedRoles=["staff"];
  const allowedOrgs=["manufacturing","retail","logistics"];
  if(!fullName||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8||!allowedRoles.includes(role)||!allowedOrgs.includes(orgSlug)){
   redirect("/admin/users?error=staff_invalid");
