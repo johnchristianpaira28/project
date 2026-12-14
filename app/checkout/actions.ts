@@ -13,6 +13,7 @@ export async function placeReservation(formData:FormData){
  const parsedDate=new Date(reservationAt);
  if(Number.isNaN(parsedDate.getTime())||parsedDate<=new Date())return {error:"Choose a future reservation date and time."};
  const phone=String(formData.get("contact_number")||"").trim();
+ if(!phone)return {error:"Please enter your contact number."};
  const {data,error}=await supabase.rpc("place_customer_reservation",{
   p_items:items,p_reservation_at:parsedDate.toISOString(),p_contact_number:phone
  });
